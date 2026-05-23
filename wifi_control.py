@@ -1,0 +1,169 @@
+import json
+import socket
+import network
+import time
+import ubinascii
+
+wlan = network.WLAN(network.STA_IF)
+ap = network.WLAN(network.AP_IF) 
+
+ap_mac = ubinascii.hexlify(ap.config('mac')).decode()
+AP_SSID = f"CamLight-{str(ap_mac)}"
+AP_PASS = "12345678"
+
+SSID = ""
+PASSWORD = ""
+
+def check_save():
+    global SSID, PASSWORD
+    try:
+        with open("WIFI.json","r") as f:
+            data = json.loads(f.read())
+        SSID = data["SSID"]
+        PASSWORD = data["PASS"]
+    except Exception:
+        print("no saved WIFI data found!")
+        return False
+    
+    print("found existing WIFI data!")
+    return True
+
+def save_WIFI():
+    try:
+        data = {}
+        data["SSID"] = SSID
+        data["PASS"] = PASSWORD
+        with open("WIFI.json","w") as f:
+            f.write(json.dumps(data))
+    except Exception as ex:
+        print(f"failed to save WIFI data! {ex}")
+        return False
+    
+    print("saved WIFI data!")
+    return True
+
+def activate():
+    wlan.active(True)
+    wlan.config(txpower=8.5) 
+
+    print("MAC:", ubinascii.hexlify(wlan.config('mac')).decode())
+
+    print("Scanning...")
+    ap_found = False
+    for ap in wlan.scan():
+        ap = str(ap)
+        print(ap)
+        if SSID in ap:
+            ap_found = True
+    
+    if not ap_found:
+        print("Specified SSID not found!")
+    return ap_found
+
+def connect():
+    print("Connecting...")
+    print(PASSWORD)
+    wlan.connect(SSID, PASSWORD)
+
+    for i in range(10):
+        if wlan.isconnected():
+            break
+        time.sleep(1)
+
+    if wlan.isconnected():
+        print("Connected!")
+        print(wlan.ifconfig())
+    
+    return (wlan.isconnected(), wlan.status(), wlan.ifconfig()[0])
+
+def configuration_web_page():
+  html = """\
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WiFi Setup</title>
+</head>
+<body>
+    <h2>WiFi Configuration</h2>
+
+    <form action="/save" method="get">
+        <label>SSID:</label><br>
+        <input type="text" name="ssid"><br><br>
+
+        <label>Password:</label><br>
+        <input type="password" name="password"><br><br>
+
+        <input type="submit" value="Save">
+    </form>
+</body>
+</html>
+"""
+  return html
+
+def enable_configuration():
+    global SSID, PASSWORD
+    
+    ap.active(True)
+    ap.config(essid=AP_SSID, password=AP_PASS, txpower=8.5)
+    print(ap.status())
+    addr = socket.getaddrinfo('0.0.0.0', 80)[0][-1]
+    print(f"AP activated - {AP_SSID}")
+    
+    server = socket.socket()
+    server.bind(addr)
+    server.listen(1)
+
+    print("Configuration web server running")
+
+    
+    while True:
+        client, addr = server.accept()
+        print("Client connected:", addr)
+        request = client.recv(1024).decode()
+
+        # -----------------------------
+        # Very simple manual parsing
+        # -----------------------------
+
+        if "GET /save?" in request:
+            try:
+                start = request.find("GET /save?") + 10
+                end = request.find(" HTTP")
+
+                data = request[start:end]
+
+                print("RAW:", data)
+
+                parts = data.split("&")
+
+                for part in parts:
+
+                    if part.startswith("ssid="):
+                        ssid = part[5:]
+
+                    if part.startswith("password="):
+                        password = part[9:]
+
+                # Replace %20 with spaces
+                SSID = ssid.replace("%20", " ")
+                PASSWORD = password.replace("%20", " ")
+
+                print(f"Recieved configuration - {SSID}:{PASSWORD}")
+                break;
+            except Exception as e:
+                print("ERROR:", e)
+                break;
+
+        # -----------------------------
+        # Send page
+        # -----------------------------
+
+        client.send('HTTP/1.0 200 OK\r\nContent-type: text/html\r\n\r\n')
+        client.send(configuration_web_page())
+
+        client.close()
+    
+    server.close()
+    ap.active(False)
+    if SSID and PASSWORD:
+        save_WIFI()
