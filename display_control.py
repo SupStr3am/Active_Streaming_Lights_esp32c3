@@ -3,6 +3,8 @@ import machine
 
 i2c = machine.SoftI2C(scl=machine.Pin(6), sda=machine.Pin(5))
 oled = ssd1306.SSD1306_I2C(128, 64, i2c)
+_ip = ""
+_client_id = ""
 
 def initialize():
     oled.fill(0)
@@ -13,6 +15,8 @@ def initialize():
     oled.show()
 
 def set_network_connceted(ip):
+    global _ip
+    _ip = ip
     oled.fill_rect(27,44,101,19,0)
     oled.text("", 27, 44)
     oled.text(f"ip:  .{ip}", 27, 56)
@@ -31,6 +35,8 @@ def set_network_wrong_password():
     oled.show()
 
 def set_client_id(client_id):
+    global _client_id
+    _client_id = client_id
     oled.fill_rect(27,34,101,9,0)
     oled.text(f"cam: {client_id}", 27, 34)
     oled.show()
@@ -63,6 +69,14 @@ def emergency_boot():
     oled.text("boot...", 27, 24)
     oled.text("emergency", 27, 44)
     oled.text("     mode", 27, 56)
+    oled.show()
+
+def reset():
+    oled.fill(0)
+    oled.text("CAM Light", 27, 24)
+    oled.text(f"cam: {_client_id}", 27, 34)
+    oled.text("", 27, 44)
+    oled.text(f"ip:  .{_ip}", 27, 56)
     oled.show()
 
 def text(text: str):

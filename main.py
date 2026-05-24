@@ -4,9 +4,10 @@ import time
 import json
 import display_control as oled
 import led_control as led
+import wifi_control as wifi
 from umqtt.simple import MQTTClient
 
-BROKER = "10.0.0.105"
+wifi.read_broker()
 wlan = network.WLAN(network.STA_IF)
 
 # --------------------
@@ -25,7 +26,7 @@ print("MAC:", mac)
 
 client = MQTTClient(
     client_id=mac,
-    server=BROKER
+    server=wifi.MQTT_BROKER
 )
 
 assigned_topic = None
@@ -67,7 +68,19 @@ def callback(topic, msg):
 
 client.set_callback(callback)
 
-client.connect()
+connected = False
+while not connected:
+    try:
+        print(f"Trying to connect to: {wifi.MQTT_BROKER}")
+        client.connect()
+        connected = True
+        oled.reset()
+        led.off()
+    except Exception:
+        print(f"No response from BROKER[{wifi.MQTT_BROKER}] - enabeling Broker configuration")
+        oled.configuration_required()
+        led.blue()
+        wifi.enable_broker_configuration()
 
 # listen for registration response
 client.subscribe("register/" + mac)
@@ -81,6 +94,7 @@ client.publish(
 )
 
 # main loop
+boot_time = time.time()
 while True:
     client.check_msg()
     time.sleep(0.1)

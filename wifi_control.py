@@ -13,6 +13,7 @@ AP_PASS = "12345678"
 
 SSID = ""
 PASSWORD = ""
+MQTT_BROKER = ""
 
 def check_save():
     global SSID, PASSWORD
@@ -42,6 +43,28 @@ def save_WIFI():
     print("saved WIFI data!")
     return True
 
+def read_broker():
+    global MQTT_BROKER
+    try:
+        with open("mqtt_broker.json","r") as f:
+            data = json.loads(f.read())
+        MQTT_BROKER = data["IP"]
+    except Exception:
+        print("no saved BROKER data found!")
+    
+    print("found existing BROKER data!")
+
+def save_broker():
+    try:
+        data = {}
+        data["IP"] = MQTT_BROKER
+        with open("mqtt_broker.json","w") as f:
+            f.write(json.dumps(data))
+    except Exception as ex:
+        print(f"failed to save BROKER data! {ex}")
+    
+    print("saved BROKER data!")
+
 def activate():
     wlan.active(True)
     wlan.config(txpower=8.5) 
@@ -62,7 +85,6 @@ def activate():
 
 def connect():
     print("Connecting...")
-    print(PASSWORD)
     wlan.connect(SSID, PASSWORD)
 
     for i in range(10):
@@ -76,7 +98,7 @@ def connect():
     
     return (wlan.isconnected(), wlan.status(), wlan.ifconfig()[0])
 
-def configuration_web_page():
+def wifi_configuration_web_page():
   html = """\
 <!DOCTYPE html>
 <html>
@@ -100,11 +122,12 @@ def configuration_web_page():
 """
   return html
 
-def enable_configuration():
+def enable_wifi_configuration():
     global SSID, PASSWORD
     
     ap.active(True)
     ap.config(essid=AP_SSID, password=AP_PASS, txpower=8.5)
+    server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     print(ap.status())
     addr = socket.getaddrinfo('0.0.0.0', 80)[0][-1]
     print(f"AP activated - {AP_SSID}")
@@ -113,7 +136,7 @@ def enable_configuration():
     server.bind(addr)
     server.listen(1)
 
-    print("Configuration web server running")
+    print("WIFI Configuration web server running")
 
     
     while True:
@@ -149,6 +172,8 @@ def enable_configuration():
                 PASSWORD = password.replace("%20", " ")
 
                 print(f"Recieved configuration - {SSID}:{PASSWORD}")
+                if SSID and PASSWORD:
+                    save_WIFI()
                 break;
             except Exception as e:
                 print("ERROR:", e)
@@ -159,11 +184,91 @@ def enable_configuration():
         # -----------------------------
 
         client.send('HTTP/1.0 200 OK\r\nContent-type: text/html\r\n\r\n')
-        client.send(configuration_web_page())
+        client.send(wifi_configuration_web_page())
 
         client.close()
     
     server.close()
     ap.active(False)
-    if SSID and PASSWORD:
-        save_WIFI()
+        
+def broker_configuration_web_page():
+  html = """\
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MQTT Setup</title>
+</head>
+<body>
+    <h2>MQTT Configuration</h2>
+
+    <form action="/save" method="get">
+        <label>MQTT Broker:</label><br>
+        <input type="text" name="broker"><br><br>
+        <input type="submit" value="Save">
+    </form>
+</body>
+</html>
+"""
+  return html
+
+def enable_broker_configuration():
+    global MQTT_BROKER
+    
+    ap.active(True)
+    ap.config(essid=AP_SSID, password=AP_PASS, txpower=8.5)
+    print(ap.status())
+    addr = socket.getaddrinfo('0.0.0.0', 80)[0][-1]
+    print(f"AP activated - {AP_SSID}")
+    
+    server = socket.socket()
+    server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    server.bind(addr)
+    server.listen(1)
+
+    print("MQTT Configuration web server running")
+
+    configured = False
+    while not configured:
+        client, addr = server.accept()
+        print("Client connected:", addr)
+        request = client.recv(1024).decode()
+
+        # -----------------------------
+        # Very simple manual parsing
+        # -----------------------------
+
+        if "GET /save?" in request:
+            try:
+                start = request.find("GET /save?") + 10
+                end = request.find(" HTTP")
+
+                data = request[start:end]
+                print("RAW:", data)
+                parts = data.split("&")
+
+                for part in parts:
+                    if part.startswith("broker="):
+                        broker = part[7:]
+
+                # Replace %20 with spaces
+                MQTT_BROKER = broker.replace("%20", " ")
+                print(f"Recieved MQTT configuration - [{MQTT_BROKER}]")
+                if MQTT_BROKER:
+                    save_broker()
+                configured = True
+            except Exception as e:
+                print("ERROR:", e)
+                configured = True
+
+        # -----------------------------
+        # Send page
+        # -----------------------------
+
+        client.send('HTTP/1.0 200 OK\r\nContent-type: text/html\r\n\r\n')
+        client.send(broker_configuration_web_page())
+
+        client.close()
+    
+    server.close()
+    ap.active(False)
+    print("Socket and AP closed!")

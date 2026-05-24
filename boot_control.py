@@ -21,7 +21,6 @@ def read_charges():
 
     if charging_boot_times >= 2:
         print("Logged 3 boots while in charging - booting into emergency mode!")
-        reset_charging()
         return True
     
     return False
