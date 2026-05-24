@@ -76,5 +76,19 @@ def charging():
             led_strip.__setitem__(3-i, (0,255-y,0))
             led_strip.write()
             time.sleep(0.001)
+
+def emergency_boot():
+    led_strip.fill(off_pixel)
+    led_strip.write()
+    for i in range(0,4):
+        for y in range(0,256):
+            led_strip.__setitem__(i, (0,0,y))
+            led_strip.write()
+            time.sleep(0.001)
+    for i in range(0,4):
+        for y in range(0,256):
+            led_strip.__setitem__(3-i, (0,0,255-y))
+            led_strip.write()
+            time.sleep(0.001)
         
         

@@ -1,5 +1,6 @@
 from machine import ADC
 from machine import Pin
+import time
 
 voltage_meter = ADC(Pin(3))
 voltage_meter.atten(ADC.ATTN_11DB)
@@ -11,6 +12,7 @@ def get_voltage():
     voltage = 0
     for i in range(0,10):
         voltage += (voltage_meter.read() / 65535) * 3.3 * 2 * 10 * SCALE_FACTOR
+        time.sleep(0.001)
     voltage /= 10
     voltage = round(voltage,3)
     return voltage

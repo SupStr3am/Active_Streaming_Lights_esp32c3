@@ -57,3 +57,15 @@ def configuration_required():
     oled.text("config", 27, 44)
     oled.text(" required", 27, 56)
     oled.show()
+
+def emergency_boot():
+    oled.fill(0)
+    oled.text("boot...", 27, 24)
+    oled.text("emergency", 27, 44)
+    oled.text("     mode", 27, 56)
+    oled.show()
+
+def text(text: str):
+    oled.fill(0)
+    oled.text(text, 27, 24)
+    oled.show()
