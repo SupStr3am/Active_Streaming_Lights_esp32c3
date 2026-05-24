@@ -62,6 +62,8 @@ def callback(topic, msg):
                 led.red()
             elif state == "next":
                 led.green()
+            elif state == "finished":
+                led.finished()
             else:
                 led.off()
             
@@ -75,12 +77,12 @@ while not connected:
         client.connect()
         connected = True
         oled.reset()
-        led.off()
     except Exception:
         print(f"No response from BROKER[{wifi.MQTT_BROKER}] - enabeling Broker configuration")
         oled.configuration_required()
         led.blue()
         wifi.enable_broker_configuration()
+        led.off()
 
 # listen for registration response
 client.subscribe("register/" + mac)

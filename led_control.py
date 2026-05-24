@@ -1,6 +1,7 @@
 import neopixel
 from machine import Pin
 import time
+from led_rainbow import NeoPixelRainbow
 
 led = Pin(8, Pin.OUT)
 led_strip = neopixel.NeoPixel(Pin(0, Pin.OUT),4)
@@ -91,4 +92,11 @@ def emergency_boot():
             led_strip.write()
             time.sleep(0.001)
         
-        
+def finished():
+    rainbow = NeoPixelRainbow(led_strip, 1.0)
+    start_time = time.time()
+    cycle = 0
+    while time.time() - start_time <= 30:
+        rainbow.rainbowCycle(cycle)
+        rainbow.write()
+        cycle = (cycle + 1) & 255
