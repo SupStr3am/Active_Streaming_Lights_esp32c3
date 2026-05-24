@@ -105,18 +105,50 @@ def wifi_configuration_web_page():
 <head>
     <title>WiFi Setup</title>
 </head>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        font-size: 32px;
+        margin: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        align-content: center;
+    }
+    label {
+        font-weight: bold;
+    }
+    input {
+        width: stretch;
+    }
+    input[type="text"], input[type="password"] {
+        padding: 8px;
+        margin-top: 5px;
+    }
+    input[type="submit"] {
+        padding: 10px 20px;
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+    input[type="submit"]:hover {
+        background-color: #45a049;
+    }
+</style>
 <body>
-    <h2>WiFi Configuration</h2>
+    <div>
+        <h2>WiFi Configuration</h2>
+        <form action="/save" method="get">
+            <label>SSID:</label><br>
+            <input type="text" name="ssid"><br><br>
 
-    <form action="/save" method="get">
-        <label>SSID:</label><br>
-        <input type="text" name="ssid"><br><br>
+            <label>Password:</label><br>
+            <input type="password" name="password"><br><br>
 
-        <label>Password:</label><br>
-        <input type="password" name="password"><br><br>
-
-        <input type="submit" value="Save">
-    </form>
+            <input type="submit" value="Save">
+        </form>
+    </div>
 </body>
 </html>
 """
@@ -198,14 +230,46 @@ def broker_configuration_web_page():
 <head>
     <title>MQTT Setup</title>
 </head>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        font-size: 32px;
+        margin: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        align-content: center;
+    }
+    label {
+        font-weight: bold;
+    }
+    input {
+        width: stretch;
+    }
+    input[type="text"], input[type="password"] {
+        padding: 8px;
+        margin-top: 5px;
+    }
+    input[type="submit"] {
+        padding: 10px 20px;
+        background-color: #4CAF50;
+        color: white;
+        border: none;
+        cursor: pointer;
+    }
+    input[type="submit"]:hover {
+        background-color: #45a049;
+    }
+</style>
 <body>
-    <h2>MQTT Configuration</h2>
-
-    <form action="/save" method="get">
-        <label>MQTT Broker:</label><br>
-        <input type="text" name="broker"><br><br>
-        <input type="submit" value="Save">
-    </form>
+    <div>
+        <h2>MQTT Configuration</h2>
+        <form action="/save" method="get">
+            <label>MQTT Broker:</label><br>
+            <input type="text" name="broker"><br><br>
+            <input type="submit" value="Save">
+        </form>
+    </div>
 </body>
 </html>
 """
