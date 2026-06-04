@@ -20,11 +20,11 @@ if not skip_charging:
     
     oled.charge_level(bat.get_charge_level())
     led.charge_level_blink(bat.get_charge_level())
-    boot.reset_charging()
 else:
     oled.emergency_boot()
     led.emergency_boot()
 
+boot.reset_charging()
 oled.initialize()
 led.off()
 led.boot_step(0, True)
