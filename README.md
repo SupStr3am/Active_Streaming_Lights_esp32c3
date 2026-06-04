@@ -7,6 +7,19 @@ Link to 3D-Print Files and Instructions:
 This is the code for my DIY Camera Tally Lights.
 The lights are working via MQTT, recieving signals to turn on / off the light.
 
+### Setup
+* MQTT broker needs to run (docker-compose)
+* Python base station service needs to run
+  * if it is run in the same docker compose you can leave the BROKER variable as is.
+  * if not change the BROKER variable to the mqtt brokers ip / hostname
+* Change the OBS script to fit how your OBS is used
+  * to test the lights without obs or if you use it in a different way you can test the lights using this command:
+  ```powershell
+  \mosquitto_pub.exe -h YOUR_BROKER_IP -t "cam/1" -m '{\"state\":\"live\"}'
+  ```
+* Flash the ESP32
+* start it up
+
 ### Workflow
 * esp boots showing the power level (on display and led)
 * esp tries to connect to wifi
