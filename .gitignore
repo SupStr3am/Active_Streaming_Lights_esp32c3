@@ -1,1 +1,5 @@
 *.json
+DjiTallyBorder-project/build
+DjiTallyBorder-project/app/build
+DjiTallyBorder-project/.vscode
+DjiTallyBorder-project/app/build

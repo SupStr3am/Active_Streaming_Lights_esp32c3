@@ -1,0 +1,30 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'at.kaindorfgames.djitally'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'at.kaindorfgames.djitally'
+        minSdk 26
+        targetSdk 30
+        versionCode 1
+        versionName '1.0'
+    }
+
+    lint {
+        // This app is sideloaded on an Android 11 controller, not published to Google Play.
+        disable 'ExpiredTargetSdkVersion'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5'
+}

@@ -157,6 +157,8 @@ def wifi_configuration_web_page():
 def enable_wifi_configuration():
     global SSID, PASSWORD
     
+    server = socket.socket()
+    
     ap.active(True)
     ap.config(essid=AP_SSID, password=AP_PASS, txpower=8.5)
     server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -164,7 +166,6 @@ def enable_wifi_configuration():
     addr = socket.getaddrinfo('0.0.0.0', 80)[0][-1]
     print(f"AP activated - {AP_SSID}")
     
-    server = socket.socket()
     server.bind(addr)
     server.listen(1)
 
